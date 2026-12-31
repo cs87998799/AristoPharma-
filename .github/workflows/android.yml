@@ -21,6 +21,8 @@ jobs:
             find project -maxdepth 4 -type f | head -n 80
             exit 1
           fi
+          # Compatibility patch: Compose TextField uses maxLines instead of singleLine in this project version.
+          find "$BUILD_DIR" -type f -name "*.kt" -exec sed -i 's/singleLine = true/maxLines = 1/g' {} +
           echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
