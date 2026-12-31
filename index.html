@@ -16,6 +16,7 @@ main{padding:16px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10
 <body>
 <header><div class="wrap"><h1>🧾 AristoPharma OT Tracker</h1><p>Excel-style overtime sheet • Mobile-friendly • Auto-save</p></div></header>
 <main>
+<section class="panel" id="authPanel"><h2 style="margin:0 0 10px">Account Login / Registration</h2><div class="toolbar"><button class="btn" id="loginMode">Login</button><button class="btn secondary" id="signupMode">Create account</button></div><form id="authForm"><div class="controls"><div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></div><div class="field"><label>Password (minimum 8 characters)</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Password"></div></div><div class="toolbar"><button class="btn green" id="authSubmit" type="submit">Login</button></div><p id="authMessage" class="hint" role="status">নিজের account দিয়ে Login করুন অথবা নতুন account খুলুন।</p></form></section><div id="appContent" hidden><section class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong id="userEmail"></strong><button class="btn secondary" id="logout">Logout</button></section>
 <section class="cards">
 <div class="card"><small>Total OT Hours</small><div class="metric" id="totalHours">0.00</div></div>
 <div class="card"><small>Total OT Amount (৳)</small><div class="metric" id="totalAmount">৳ 0.00</div></div>
@@ -23,39 +24,41 @@ main{padding:16px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10
 </section>
 <section class="panel">
 <div class="controls">
-<div class="field"><label>Year / OT rate</label><select id="year"><option value="2026">2026 — ৳120/hour</option><option value="2027">2027 — ৳135/hour</option></select></div>
+<div class="field"><label>Year / OT rate</label><select id="year"><option value="2027">2027 — ৳135/hour</option></select></div>
 <div class="field"><label>Month filter</label><select id="month"><option value="all">All months</option><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select></div>
 <div class="field"><label>Search / note</label><input id="search" placeholder="Date or note…"></div>
 </div>
 <div class="toolbar">
 <button class="btn green" id="add">＋ Add OT row</button><button class="btn secondary" id="csv">Export Excel/CSV</button><button class="btn secondary" id="backup">Backup data (JSON)</button><button class="btn secondary" id="restore">Restore backup</button><button class="btn red" id="clear">Clear all data</button><input id="file" type="file" accept=".json" hidden>
 </div>
-<div class="hint">Data automatically saves in this browser/device. Export JSON backup periodically. CSV opens in Excel. Different browser/device won’t share local data unless you restore the backup.</div>
+<div class="hint">OT data Cloud Database-এ আপনার account-এর অধীনে autosave হয়। CSV/JSON backup নেওয়া যাবে।</div>
 </section>
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><strong>OT Entry Sheet</strong><span class="status" id="saved">● Saved</span></div>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>OT Hours</th><th>Rate (৳/hr)</th><th>Amount (৳)</th><th>Note</th><th>Action</th></tr></thead><tbody id="tbody"></tbody><tfoot><tr><td colspan="2">TOTAL</td><td id="footHours">0.00</td><td>—</td><td id="footAmount">৳ 0.00</td><td colspan="2"></td></tr></tfoot></table></div><div id="empty" class="empty">No OT entries yet. Tap “Add OT row” to begin.</div>
-</section><p class="hint">Rate rules: 2026 = ৳120/hour • 2027 = ৳135/hour. For long-term safety, keep a JSON backup copy.</p>
+</section><p class="hint">OT Rate: 2027 = ৳135/hour. নিজের account-এর data cloud-এ sync হয়।</p>
+</div>
 </main>
-<script>
-(()=>{const KEY='aristopharma_ot_tracker_v1';let rows=[];const $=id=>document.getElementById(id);
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'[]');rows=Array.isArray(d)?d:[]}catch{rows=[]}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(rows));$('saved').textContent='● Saved';render()}
-function rate(y){return y==='2027'?135:120}
-function amount(r){return (Number(r.hours)||0)*(Number(r.rate)||rate(r.year||$('year').value))}
-function fmt(n){return Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function filtered(){const m=$('month').value,s=$('search').value.toLowerCase();return rows.map((r,i)=>({...r,_i:i})).filter(r=>(r.year||$('year').value)===$('year').value&&(m==='all'||Number((r.date||'').slice(5,7))-1===Number(m))&&((r.date||'').includes(s)||(r.note||'').toLowerCase().includes(s)))}
-function render(){const list=filtered(),tbody=$('tbody');tbody.innerHTML='';let h=0,a=0;list.forEach((r,j)=>{h+=Number(r.hours)||0;a+=amount(r);const tr=document.createElement('tr');tr.innerHTML='<td>'+ (j+1) +'</td><td><input type="date" data-i="'+r._i+'" data-k="date" value="'+esc(r.date||'')+'"></td><td><input class="hours" type="number" min="0" step="0.25" data-i="'+r._i+'" data-k="hours" value="'+esc(r.hours??'')+'" placeholder="0"></td><td>'+rate(r.year||$('year').value)+'</td><td><b>৳ '+fmt(amount(r))+'</b></td><td><input data-i="'+r._i+'" data-k="note" value="'+esc(r.note||'')+'" placeholder="Optional"></td><td><button class="btn red" data-del="'+r._i+'" style="padding:7px 9px">×</button></td>';tbody.appendChild(tr)});$('empty').style.display=list.length?'none':'block';$('totalHours').textContent=fmt(h);$('totalAmount').textContent='৳ '+fmt(a);$('rowCount').textContent=list.length;$('footHours').textContent=fmt(h);$('footAmount').textContent='৳ '+fmt(a)}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('add').onclick=()=>{const y=$('year').value;rows.push({date:new Date().toISOString().slice(0,10),hours:'',note:'',year:y,rate:rate(y)});persist();const ins=$('tbody').querySelectorAll('input[data-k="hours"]');if(ins.length)ins[ins.length-1].focus()};
-$('tbody').addEventListener('change',e=>{const t=e.target;if(t.dataset.i!==undefined&&t.dataset.k){const r=rows[Number(t.dataset.i)];r[t.dataset.k]=t.value;if(t.dataset.k==='date'){r.year=t.value.slice(0,4)||$('year').value;r.rate=rate(r.year)}persist()}});
-$('tbody').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!==undefined&&t.dataset.k){const r=rows[Number(t.dataset.i)];r[t.dataset.k]=t.value;$('saved').textContent='● Saving…';render()}});
-$('tbody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&confirm('Delete this row?')){rows.splice(Number(b.dataset.del),1);persist()}});
-$('year').onchange=render;$('month').onchange=render;$('search').oninput=render;
-$('csv').onclick=()=>{const list=filtered();const data=[['Date','OT Hours','Rate','Amount','Note'],...list.map(r=>[r.date,r.hours,rate(r.year||$('year').value),amount(r),r.note])];const csv=data.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'AristoPharma_OT_'+$('year').value+'.csv')};
-$('backup').onclick=()=>download(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}),'AristoPharma_OT_Backup.json');
-$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw Error();if(confirm('Import backup? This will replace current browser data.')){rows=d;persist();alert('Backup restored successfully.')}}catch{alert('Invalid JSON backup file.')}e.target.value=''};
-$('clear').onclick=()=>{if(confirm('Permanently clear all OT entries from this browser?')){rows=[];persist()}};
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-load();render();
-})();
-</script></body></html>
+<script>(()=>{const API="https://aristopharma-ot-api.cs87998799.workers.dev",TOKENKEY="aristo_ot_session";let rows=[],token=localStorage.getItem(TOKENKEY)||"",email="",mode="login",saveTimer=null;const $=id=>document.getElementById(id);
+async function request(path,method="GET",body){const r=await fetch(API+path,{method,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({error:"Server response error"}));if(!r.ok)throw Error(d.error||"Request failed");return d}
+function authMode(m){mode=m;$("loginMode").className="btn "+(m==="login"?"":"secondary");$("signupMode").className="btn "+(m==="signup"?"":"secondary");$("authSubmit").textContent=m==="login"?"Login":"Create account";$("authPassword").autocomplete=m==="login"?"current-password":"new-password";$("authMessage").textContent=m==="login"?"নিজের account দিয়ে Login করুন।":"Email ও কমপক্ষে ৮ অক্ষরের password দিয়ে account খুলুন।"}
+$("loginMode").onclick=()=>authMode("login");$("signupMode").onclick=()=>authMode("signup");
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authMessage").textContent="Processing…";try{const d=await request("/api/"+mode,"POST",{email:$("authEmail").value,password:$("authPassword").value});token=d.token;email=d.email;localStorage.setItem(TOKENKEY,token);$("authPassword").value="";await startApp()}catch(err){$("authMessage").textContent=err.message}finally{$("authSubmit").disabled=false}};
+async function startApp(){try{const d=await request("/api/entries");rows=d.entries.map(x=>({...x,hours:String(x.hours??"")}));$("authPanel").hidden=true;$("appContent").hidden=false;$("userEmail").textContent=email||"Logged in";render();$("saved").textContent="● Cloud synced"}catch(err){token="";localStorage.removeItem(TOKENKEY);$("authPanel").hidden=false;$("appContent").hidden=true;$("authMessage").textContent=err.message}}
+$("logout").onclick=async()=>{try{await request("/api/logout","POST",{})}catch{}token="";email="";rows=[];localStorage.removeItem(TOKENKEY);$("authPanel").hidden=false;$("appContent").hidden=true;render()};
+function persist(){render();$("saved").textContent="● Syncing…";clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await request("/api/entries","POST",{entries:rows.map(r=>({id:String(r.id),date:r.date,hours:Number(r.hours)||0,note:r.note||""}))});$("saved").textContent="● Cloud synced"}catch(e){$("saved").textContent="● Sync failed";alert("Cloud sync failed: "+e.message)}},650)}
+function rate(){return 135}function amount(r){return(Number(r.hours)||0)*135}function fmt(n){return Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function filtered(){const m=$("month").value,s=$("search").value.toLowerCase();return rows.map((r,i)=>({...r,_i:i})).filter(r=>(m==="all"||Number((r.date||"").slice(5,7))-1===Number(m))&&((r.date||"").includes(s)||(r.note||"").toLowerCase().includes(s)))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const list=filtered(),tbody=$("tbody");tbody.innerHTML="";let h=0,a=0;list.forEach((r,j)=>{h+=Number(r.hours)||0;a+=amount(r);const tr=document.createElement("tr");tr.innerHTML="<td>"+(j+1)+"</td><td><input type=\"date\" data-i=\""+r._i+"\" data-k=\"date\" value=\""+esc(r.date||"")+"\"></td><td><input class=\"hours\" type=\"number\" min=\"0\" step=\"0.25\" data-i=\""+r._i+"\" data-k=\"hours\" value=\""+esc(r.hours??"")+"\"></td><td>135</td><td><b>৳ "+fmt(amount(r))+"</b></td><td><input data-i=\""+r._i+"\" data-k=\"note\" value=\""+esc(r.note||"")+"\" placeholder=\"Optional\"></td><td><button class=\"btn red\" data-del=\""+r._i+"\" style=\"padding:7px 9px\">×</button></td>";tbody.appendChild(tr)});$("empty").style.display=list.length?"none":"block";$("totalHours").textContent=fmt(h);$("totalAmount").textContent="৳ "+fmt(a);$("rowCount").textContent=list.length;$("footHours").textContent=fmt(h);$("footAmount").textContent="৳ "+fmt(a)}
+$("add").onclick=()=>{rows.push({id:crypto.randomUUID(),date:"2027-01-01",hours:"",note:"",year:2027,rate:135});persist();const ins=$("tbody").querySelectorAll('input[data-k="hours"]');if(ins.length)ins[ins.length-1].focus()};
+$("tbody").addEventListener("change",e=>{const t=e.target;if(t.dataset.i!==undefined&&t.dataset.k){const r=rows[Number(t.dataset.i)];r[t.dataset.k]=t.value;if(t.dataset.k==="date"&&!t.value.startsWith("2027-")){alert("শুধু ২০২৭ সালের date দিন।");r.date="2027-01-01";}persist()}});
+$("tbody").addEventListener("input",e=>{const t=e.target;if(t.dataset.i!==undefined&&t.dataset.k){const r=rows[Number(t.dataset.i)];r[t.dataset.k]=t.value;$("saved").textContent="● Editing…";render()}});
+$("tbody").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b&&confirm("Delete this row?")){rows.splice(Number(b.dataset.del),1);persist()}});
+$("month").onchange=render;$("search").oninput=render;
+$("csv").onclick=()=>{const data=[["Date","OT Hours","Rate","Amount","Note"],...filtered().map(r=>[r.date,r.hours,135,amount(r),r.note])],csv=data.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),"AristoPharma_OT_2027.csv")};
+$("backup").onclick=()=>download(new Blob([JSON.stringify(rows,null,2)],{type:"application/json"}),"AristoPharma_OT_2027_Backup.json");
+$("restore").onclick=()=>$("file").click();$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d)||d.length>300)throw Error();if(confirm("Import backup and replace your cloud entries?")){rows=d.map(r=>({...r,id:String(r.id||crypto.randomUUID()),date:String(r.date||"2027-01-01").startsWith("2027-")?r.date:"2027-01-01",hours:String(r.hours??""),year:2027,rate:135}));persist();alert("Backup imported; cloud sync will finish shortly.")}}catch{alert("Invalid JSON backup file.")}e.target.value=""};
+$("clear").onclick=()=>{if(confirm("Permanently clear all your 2027 cloud OT entries?")){rows=[];persist()}};
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+if(token)startApp();else render();
+})();</script></body></html>
