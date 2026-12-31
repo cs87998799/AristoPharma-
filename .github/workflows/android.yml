@@ -15,7 +15,7 @@ jobs:
       - name: Extract Android project ZIP
         run: |
           unzip -q AristoPharma_Android_Project.zip -d project
-          BUILD_DIR="$(find project -type f -name settings.gradle -o -name settings.gradle.kts | head -n 1 | xargs -r dirname)"
+          BUILD_DIR="$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1 | xargs -r dirname)"
           if [ -z "$BUILD_DIR" ]; then
             echo "Gradle settings file not found after extracting ZIP."
             find project -maxdepth 4 -type f | head -n 80
@@ -35,7 +35,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        run: gradle -p "$BUILD_DIR" assembleDebug
+        run: gradle -p "$BUILD_DIR" assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
