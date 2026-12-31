@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a"><title>AristoPharma • OT Tracker</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#dbe3ee;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#0f172a,#1d4ed8);color:white;padding:22px 16px}header .wrap,main{max-width:1100px;margin:auto}h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#cbd5e1}
+main{padding:16px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.card small{color:var(--muted)}.metric{font-size:24px;font-weight:750;margin-top:4px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:650;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:#e2e8f0;color:#0f172a}.btn.green{background:var(--green)}.btn.red{background:#dc2626}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:125px;flex:1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;background:white;font:inherit}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:white}table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{background:#eaf1ff;font-size:12px;color:#334155;position:sticky;top:0}td input{width:100%;min-width:90px;padding:8px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}td input[type=date]{min-width:130px}td .hours{min-width:70px}tfoot{font-weight:800;background:#f8fafc}.status{font-size:12px;color:var(--green);font-weight:700}.hint{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:span 2}.metric{font-size:21px}header{padding:18px 14px}main{padding:10px}.panel{padding:11px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>🧾 AristoPharma OT Tracker</h1><p>Excel-style overtime sheet • Mobile-friendly • Auto-save</p></div></header>
+<main>
+<section class="cards">
+<div class="card"><small>Total OT Hours</small><div class="metric" id="totalHours">0.00</div></div>
+<div class="card"><small>Total OT Amount (৳)</small><div class="metric" id="totalAmount">৳ 0.00</div></div>
+<div class="card"><small>Rows saved</small><div class="metric" id="rowCount">0</div></div>
+</section>
+<section class="panel">
+<div class="controls">
+<div class="field"><label>Year / OT rate</label><select id="year"><option value="2026">2026 — ৳120/hour</option><option value="2027">2027 — ৳135/hour</option></select></div>
+<div class="field"><label>Month filter</label><select id="month"><option value="all">All months</option><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select></div>
+<div class="field"><label>Search / note</label><input id="search" placeholder="Date or note…"></div>
+</div>
+<div class="toolbar">
+<button class="btn green" id="add">＋ Add OT row</button><button class="btn secondary" id="csv">Export Excel/CSV</button><button class="btn secondary" id="backup">Backup data (JSON)</button><button class="btn secondary" id="restore">Restore backup</button><button class="btn red" id="clear">Clear all data</button><input id="file" type="file" accept=".json" hidden>
+</div>
+<div class="hint">Data automatically saves in this browser/device. Export JSON backup periodically. CSV opens in Excel. Different browser/device won’t share local data unless you restore the backup.</div>
+</section>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><strong>OT Entry Sheet</strong><span class="status" id="saved">● Saved</span></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>OT Hours</th><th>Rate (৳/hr)</th><th>Amount (৳)</th><th>Note</th><th>Action</th></tr></thead><tbody id="tbody"></tbody><tfoot><tr><td colspan="2">TOTAL</td><td id="footHours">0.00</td><td>—</td><td id="footAmount">৳ 0.00</td><td colspan="2"></td></tr></tfoot></table></div><div id="empty" class="empty">No OT entries yet. Tap “Add OT row” to begin.</div>
+</section><p class="hint">Rate rules: 2026 = ৳120/hour • 2027 = ৳135/hour. For long-term safety, keep a JSON backup copy.</p>
+</main>
+<script>
+(()=>{const KEY='aristopharma_ot_tracker_v1';let rows=[];const $=id=>document.getElementById(id);
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'[]');rows=Array.isArray(d)?d:[]}catch{rows=[]}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(rows));$('saved').textContent='● Saved';render()}
+function rate(y){return y==='2027'?135:120}
+function amount(r){return (Number(r.hours)||0)*(Number(r.rate)||rate(r.year||$('year').value))}
+function fmt(n){return Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function filtered(){const m=$('month').value,s=$('search').value.toLowerCase();return rows.map((r,i)=>({...r,_i:i})).filter(r=>(r.year||$('year').value)===$('year').value&&(m==='all'||Number((r.date||'').slice(5,7))-1===Number(m))&&((r.date||'').includes(s)||(r.note||'').toLowerCase().includes(s)))}
+function render(){const list=filtered(),tbody=$('tbody');tbody.innerHTML='';let h=0,a=0;list.forEach((r,j)=>{h+=Number(r.hours)||0;a+=amount(r);const tr=document.createElement('tr');tr.innerHTML='<td>'+ (j+1) +'</td><td><input type="date" data-i="'+r._i+'" data-k="date" value="'+esc(r.date||'')+'"></td><td><input class="hours" type="number" min="0" step="0.25" data-i="'+r._i+'" data-k="hours" value="'+esc(r.hours??'')+'" placeholder="0"></td><td>'+rate(r.year||$('year').value)+'</td><td><b>৳ '+fmt(amount(r))+'</b></td><td><input data-i="'+r._i+'" data-k="note" value="'+esc(r.note||'')+'" placeholder="Optional"></td><td><button class="btn red" data-del="'+r._i+'" style="padding:7px 9px">×</button></td>';tbody.appendChild(tr)});$('empty').style.display=list.length?'none':'block';$('totalHours').textContent=fmt(h);$('totalAmount').textContent='৳ '+fmt(a);$('rowCount').textContent=list.length;$('footHours').textContent=fmt(h);$('footAmount').textContent='৳ '+fmt(a)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('add').onclick=()=>{const y=$('year').value;rows.push({date:new Date().toISOString().slice(0,10),hours:'',note:'',year:y,rate:rate(y)});persist();const ins=$('tbody').querySelectorAll('input[data-k="hours"]');if(ins.length)ins[ins.length-1].focus()};
+$('tbody').addEventListener('change',e=>{const t=e.target;if(t.dataset.i!==undefined&&t.dataset.k){const r=rows[Number(t.dataset.i)];r[t.dataset.k]=t.value;if(t.dataset.k==='date'){r.year=t.value.slice(0,4)||$('year').value;r.rate=rate(r.year)}persist()}});
+$('tbody').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!==undefined&&t.dataset.k){const r=rows[Number(t.dataset.i)];r[t.dataset.k]=t.value;$('saved').textContent='● Saving…';render()}});
+$('tbody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&confirm('Delete this row?')){rows.splice(Number(b.dataset.del),1);persist()}});
+$('year').onchange=render;$('month').onchange=render;$('search').oninput=render;
+$('csv').onclick=()=>{const list=filtered();const data=[['Date','OT Hours','Rate','Amount','Note'],...list.map(r=>[r.date,r.hours,rate(r.year||$('year').value),amount(r),r.note])];const csv=data.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'AristoPharma_OT_'+$('year').value+'.csv')};
+$('backup').onclick=()=>download(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}),'AristoPharma_OT_Backup.json');
+$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw Error();if(confirm('Import backup? This will replace current browser data.')){rows=d;persist();alert('Backup restored successfully.')}}catch{alert('Invalid JSON backup file.')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('Permanently clear all OT entries from this browser?')){rows=[];persist()}};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+load();render();
+})();
+</script></body></html>
