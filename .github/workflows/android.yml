@@ -36,6 +36,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Inspect Kotlin source around compiler error
+        run: |
+          echo "MainActivity source path:"
+          find "$BUILD_DIR" -name MainActivity.kt -print
+          SOURCE="$(find "$BUILD_DIR" -name MainActivity.kt | head -n 1)"
+          nl -ba "$SOURCE" | sed -n '115,125p'
+          echo "Remaining singleLine occurrences:"
+          grep -n -C 2 'singleLine' "$SOURCE" || true
+
       - name: Build debug APK
         run: gradle -p "$BUILD_DIR" assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
