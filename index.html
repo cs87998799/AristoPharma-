@@ -181,13 +181,66 @@ td{vertical-align:middle}
 #dateHero .holiday{background:rgba(255,255,255,.14);border:1px solid #ffffff35;border-radius:9px;color:#fff}
 @media(max-width:390px){#dateHero{padding:10px 10px!important}#dateHero .altDate{padding:4px 6px!important}#dateHero .altDate b{font-size:10px!important}#dateHero .date{font-size:17px!important}}
 
+
+/* Clearly visible animated laboratory equipment */
+#dateHero .pharma-art{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.78;background:radial-gradient(ellipse at 78% 55%,rgba(88,207,235,.18),transparent 55%)}
+#dateHero .lab-motion{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+#dateHero .lab-motion .machine{transform-box:fill-box;transform-origin:center;animation:labFloat 5s ease-in-out infinite}
+#dateHero .lab-motion .gc{animation-delay:-1.4s}
+#dateHero .lab-motion .ic{animation-delay:-2.8s}
+#dateHero .lab-motion .scan-line{animation:scanMove 2.8s linear infinite}
+#dateHero .lab-motion .chromatogram{stroke-dasharray:120;stroke-dashoffset:120;animation:chromatoDraw 3.2s ease-in-out infinite}
+#dateHero .lab-motion .gc-pulse{animation:gcPulse 1.8s ease-in-out infinite}
+#dateHero .lab-motion .floating-capsules{transform-box:fill-box;transform-origin:center;animation:capsuleDrift 7s ease-in-out infinite}
+#dateHero .lab-motion .orbit{transform-box:fill-box;transform-origin:center;animation:orbitSpin 16s linear infinite}
+@keyframes labFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes scanMove{0%{transform:translateY(0);opacity:.15}50%{opacity:1}100%{transform:translateY(46px);opacity:.1}}
+@keyframes chromatoDraw{0%{stroke-dashoffset:120}55%,100%{stroke-dashoffset:0}}
+@keyframes gcPulse{0%,100%{opacity:.25}50%{opacity:1;stroke-width:4}}
+@keyframes capsuleDrift{0%,100%{translate:0 0;rotate:0deg}50%{translate:10px -8px;rotate:3deg}}
+@keyframes orbitSpin{to{rotate:360deg}}
+@media(max-width:600px){#dateHero .pharma-art{opacity:.58}#dateHero .lab-motion{width:125%;left:-10%;}}
+@media(prefers-reduced-motion:reduce){#dateHero .lab-motion *{animation:none!important}}
+
 </style></head><body>
 <div id="creatorSplash" role="status" aria-label="Website developed by Meraj Chowdhury"><div class="splash-inner"><div class="splash-mark"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn4AtVvrucRBtL-FFcWq3Fzln2AxbXCoz5yAenBjq3vGSI6zB6g0a-Qw4&s=10" alt="Aristopharma logo"></div><div class="splash-company">Aristopharma Limited</div><div class="splash-by">Designed &amp; Developed by</div><div class="splash-name">Meraj Chowdhury</div></div></div>
 <script>window.setTimeout(()=>{const splash=document.getElementById("creatorSplash");if(splash){splash.style.transition="opacity .25s ease";splash.style.opacity="0";window.setTimeout(()=>splash.remove(),260)}},2000);</script>
 <section id="authPanel" class="auth panel"><div class="authbrand"><div class="logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn4AtVvrucRBtL-FFcWq3Fzln2AxbXCoz5yAenBjq3vGSI6zB6g0a-Qw4&s=10" alt="Aristopharma Limited logo" style="width:100%;height:100%;object-fit:contain;padding:4px;border-radius:12px"></div><div><h1>Aristopharma Limited</h1><p>Gazipur · OT & Leave Tracker</p></div></div><h2>Office ID Login</h2><div class="actions"><button class="btn" id="loginMode">Login</button><button class="btn soft" id="signupMode">Create account</button></div><form id="authForm"><div class="fields"><div class="field"><label>Office ID (শুধু সংখ্যা)</label><input id="authOfficeId" type="text" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" autocomplete="username" required placeholder="যেমন 14218" aria-label="Office ID"></div><div class="field"><label>Password (৬–৩২ ডিজিট)</label><input id="authPassword" type="password" inputmode="numeric" pattern="[0-9]{6,32}" minlength="6" maxlength="32" autocomplete="current-password" required aria-label="Numeric password"></div></div><div class="actions"><button class="btn green" id="authSubmit">Login</button></div><p id="authMessage" class="hint">Office ID ও Password দিয়ে প্রবেশ করুন।</p></form></section>
 <div id="appContent" hidden><header class="top"><div class="wrap"><div class="head"><div class="logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn4AtVvrucRBtL-FFcWq3Fzln2AxbXCoz5yAenBjq3vGSI6zB6g0a-Qw4&s=10" alt="Aristopharma Limited logo" style="width:100%;height:100%;object-fit:contain;padding:4px;border-radius:12px"></div><div class="brand"><h1>Aristopharma Limited</h1><p>Gazipur · OT & Leave Management</p></div></div><div class="profile"><div class="avatar" id="headAvatar">👤</div><div style="min-width:0"><div class="pname" id="headName">আপনার নাম</div><div class="pmeta" id="headOffice">Office ID: —</div><span class="tag" id="headDepartment">Department সেট করুন</span> <span class="tag" id="headDesignation">Designation সেট করুন</span></div></div></div></header>
 <main>
-<section id="homeView" class="view"><div class="panel datehero" id="dateHero"><div class="pharma-art" aria-hidden="true"></div><div class="dow" id="todayDow"></div><div class="date" id="todayDate"></div><div class="dualDates"><div class="altDate"><span>বাংলা তারিখ</span><b id="todayBanglaDate">—</b><small id="sunriseInfo">সূর্যোদয়: —</small></div><div id="hijriDateBox" class="altDate hijriDate"><span>হিজরি তারিখ</span><b id="todayHijriDate">—</b><small id="sunsetInfo">সূর্যাস্ত: —</small></div></div><div class="time" id="todayTime"></div><div id="dayStatus" class="holiday"></div></div>
+<section id="homeView" class="view"><div class="panel datehero" id="dateHero"><div class="pharma-art" aria-hidden="true">
+<svg class="lab-motion" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="labGlass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7fbff" stop-opacity=".32"/><stop offset="1" stop-color="#8be4ff" stop-opacity=".08"/></linearGradient></defs>
+<g class="machine hplc" stroke="#e5faff" stroke-width="2.4" fill="url(#labGlass)">
+<rect x="360" y="38" width="112" height="150" rx="12"/><rect x="373" y="51" width="86" height="48" rx="5"/>
+<rect x="382" y="59" width="68" height="31" rx="3" fill="#082f50" fill-opacity=".65"/>
+<path d="M387 82h9l8-13 9 17 10-20 8 16 8-7 7 5" fill="none" stroke="#70f3d0" stroke-width="2.8" class="chromatogram"/>
+<path d="M377 112h78M377 126h78M377 140h78" fill="none" opacity=".55"/>
+<circle cx="390" cy="163" r="6" fill="#71f3d2"/><circle cx="414" cy="163" r="6"/><circle cx="438" cy="163" r="6"/>
+<text x="416" y="29" text-anchor="middle" fill="#fff" stroke="none" font-size="17" font-weight="800" letter-spacing="2">HPLC</text>
+<path class="scan-line" d="M375 103h82" stroke="#8ef5df" stroke-width="2.5"/>
+</g>
+<g class="machine gc" stroke="#e5faff" stroke-width="2.4" fill="url(#labGlass)">
+<rect x="495" y="65" width="91" height="123" rx="11"/><rect x="507" y="78" width="67" height="37" rx="4" fill="#082f50" fill-opacity=".65"/>
+<path d="M513 105l10-14 9 9 9-12 9 17 12-9" fill="none" stroke="#8be6ff" stroke-width="2.6"/>
+<circle cx="519" cy="137" r="5"/><circle cx="541" cy="137" r="5" fill="#70f3d0"/><circle cx="563" cy="137" r="5"/>
+<path d="M512 158h56M512 169h42" fill="none" opacity=".65"/>
+<text x="540" y="55" text-anchor="middle" fill="#fff" stroke="none" font-size="17" font-weight="800" letter-spacing="2">GC</text>
+<path d="M540 188v15" stroke-dasharray="3 4" class="gc-pulse"/>
+</g>
+<g class="machine ic" stroke="#e5faff" stroke-width="2.4" fill="url(#labGlass)">
+<rect x="610" y="84" width="83" height="104" rx="11"/><rect x="621" y="96" width="61" height="29" rx="4" fill="#082f50" fill-opacity=".65"/>
+<path d="M627 116l8-10 8 7 8-9 8 11 10-6" fill="none" stroke="#ffd98a" stroke-width="2.4"/>
+<path d="M624 141h54M624 153h54M624 165h36" fill="none" opacity=".65"/>
+<text x="651" y="74" text-anchor="middle" fill="#fff" stroke="none" font-size="17" font-weight="800" letter-spacing="2">IC</text>
+</g>
+<g class="floating-capsules" stroke="#fff" stroke-width="1.8">
+<g transform="translate(80 76) rotate(-28)"><rect width="58" height="23" rx="11.5" fill="#fff" fill-opacity=".15"/><path d="M29 1v21" stroke="#a5f2ff"/><path d="M4 4h21v15H4z" fill="#7be5d2" fill-opacity=".7" stroke="none"/></g>
+<g transform="translate(205 151) rotate(22)"><rect width="51" height="20" rx="10" fill="#fff" fill-opacity=".17"/><path d="M25 1v18" stroke="#a5f2ff"/><path d="M3 4h20v12H3z" fill="#ffd98a" fill-opacity=".8" stroke="none"/></g>
+<g transform="translate(270 48) rotate(12)"><rect width="42" height="17" rx="8.5" fill="#fff" fill-opacity=".17"/><path d="M21 1v15" stroke="#a5f2ff"/></g>
+</g>
+<g fill="none" stroke="#bdefff" opacity=".6"><path d="M25 202h300" stroke-dasharray="4 8"/><circle cx="170" cy="91" r="42" stroke-dasharray="5 8" class="orbit"/><circle cx="170" cy="91" r="3" fill="#fff"/></g>
+</svg></div><div class="dow" id="todayDow"></div><div class="date" id="todayDate"></div><div class="dualDates"><div class="altDate"><span>বাংলা তারিখ</span><b id="todayBanglaDate">—</b><small id="sunriseInfo">সূর্যোদয়: —</small></div><div id="hijriDateBox" class="altDate hijriDate"><span>হিজরি তারিখ</span><b id="todayHijriDate">—</b><small id="sunsetInfo">সূর্যাস্ত: —</small></div></div><div class="time" id="todayTime"></div><div id="dayStatus" class="holiday"></div></div>
 <div class="stats"><div class="stat"><small>আজকের Day OT</small><strong id="todayHours">0.00 h</strong></div><div class="stat"><small>এই মাসের OT</small><strong id="thisMonthHours">0.00 h</strong></div><div class="stat"><small>এই মাসের মোট টাকা</small><strong id="thisMonthMoney">৳ 0.00</strong></div></div>
 <section class="panel"><h2>Daily Overtime Entry</h2><div class="fields"><div class="field"><label>OT Date</label><input id="entryDate" type="date" min="2000-01-01" max="2050-12-31"></div><div class="field"><label>কত ঘণ্টা OT?</label><input id="entryHours" type="number" min=".25" max="24" step=".25" placeholder="যেমন 2"></div><div class="field"><label>From</label><input id="entryFrom" type="time"></div><div class="field"><label>To</label><input id="entryTo" type="time"></div></div><div class="actions"><button class="btn green" id="saveDay">Day OT Save</button><span id="saveStatus" class="status"></span></div><div class="daily-choice"><div class="choice-row"><b>আপনি কি আজ Night Duty করেছেন?</b><div class="choice-buttons"><label><input type="radio" name="nightDone" value="yes"> হ্যাঁ</label><label><input type="radio" name="nightDone" value="no"> না</label></div><span id="nightAutoStatus" class="status"></span></div><div class="choice-row"><b>আপনি কি আজ ছুটি কাটিয়েছেন?</b><div class="choice-buttons"><label><input type="radio" name="leaveDone" value="yes"> হ্যাঁ</label><label><input type="radio" name="leaveDone" value="no"> না</label></div><span id="leaveAutoStatus" class="status"></span></div><div class="field" id="leaveCauseWrap" hidden><label>ছুটির কারণ নির্বাচন করুন</label><select id="leaveCause"><option value="">কারণ নির্বাচন করুন</option><option value="medical leave">Medical Leave</option><option value="casual leave">Casual Leave</option><option value="unpaid leave">Unpaid Leave</option><option value="earned">Earned Leave</option></select></div></div></section>
 <section class="panel"><div class="section-title"><h2>এই মাসের হিসাব</h2><div class="field" style="max-width:150px"><select id="homeMonth"></select></div></div><div class="periods"><div class="period"><b>১–১০ তারিখ</b><strong id="p1money">৳0</strong><small id="p1hours">0 ঘণ্টা</small></div><div class="period"><b>১১–২০ তারিখ</b><strong id="p2money">৳0</strong><small id="p2hours">0 ঘণ্টা</small></div><div class="period"><b>২১–শেষ দিন</b><strong id="p3money">৳0</strong><small id="p3hours">0 ঘণ্টা</small></div></div></section>
