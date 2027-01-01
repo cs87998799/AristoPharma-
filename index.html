@@ -228,4 +228,15 @@ function switchView(id){if(officeId==="014218"&&id!=="adminView")id="adminView";
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$("goHistory").onclick=()=>switchView("historyView");
 function updateLiveClock(){const now=new Date();$("todayTime").textContent="সময়: "+now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Dhaka"})}function clock(){renderHome();updateLiveClock();setInterval(()=>{if(!$("appContent").hidden){updateLiveClock();checkDailyReminder()}},1000);setInterval(()=>{if(!$("appContent").hidden)renderHome()},30000)}
 if(token)startApp();
-})();</script></body></html>
+})();</script><script>
+window.setTimeout(()=>{
+ const auth=document.getElementById("authPanel"),app=document.getElementById("appContent"),splash=document.getElementById("creatorSplash");
+ if(splash)splash.remove();
+ if(auth&&app&&auth.hidden&&app.hidden){
+  auth.hidden=false;auth.style.display="block";app.hidden=true;
+  const msg=document.getElementById("authMessage");
+  if(msg)msg.textContent="Login screen পুনরায় চালু করা হয়েছে। Office ID ও Password দিয়ে Login করুন।";
+ }
+},2800);
+</script>
+</body></html>
