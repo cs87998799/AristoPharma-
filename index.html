@@ -134,6 +134,27 @@ td{vertical-align:middle}
 .datehero .altDate small{opacity:.85}
 .datehero .holiday{margin-top:3px!important;padding:2px 7px!important;font-size:9px!important;line-height:1.15}
 @media(max-width:600px){.datehero{padding:5px 8px!important}.datehero .date{font-size:15px!important}.datehero .dualDates{gap:4px!important}.datehero .altDate{padding:2px 5px!important}}
+
+/* Compact daily duty & leave selectors */
+.daily-choice{gap:7px;margin-top:9px;padding-top:9px}
+.daily-choice .choice-row{min-height:38px;padding:5px 8px;border:1px solid #e1ebf4;border-radius:11px;background:linear-gradient(110deg,rgba(239,247,253,.82),rgba(255,255,255,.9));gap:8px}
+.daily-choice .choice-row>b{font-size:11px;line-height:1.25;font-weight:750;color:#36536d;flex:1 1 170px}
+.daily-choice .choice-buttons{gap:5px;flex:none}
+.daily-choice .choice-buttons label{min-width:48px;justify-content:center;gap:4px;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:700;background:#fff;border:1px solid #dce8f2;line-height:1.2}
+.daily-choice .choice-buttons input{width:12px;height:12px;margin:0;accent-color:#0876bd}
+.daily-choice .status{font-size:9px}
+#leaveCauseWrap{gap:4px;min-width:100%;margin-top:1px}
+#leaveCauseWrap label{font-size:10px}
+#leaveCause{min-height:36px!important;padding:7px 10px!important;border-radius:9px!important;font-size:12px}
+@media(max-width:600px){
+ .daily-choice{gap:6px;margin-top:8px;padding-top:8px}
+ .daily-choice .choice-row{min-height:35px;padding:5px 7px;gap:6px}
+ .daily-choice .choice-row>b{font-size:10.5px;flex-basis:145px}
+ .daily-choice .choice-buttons{gap:4px}
+ .daily-choice .choice-buttons label{min-width:43px;padding:4px 6px;font-size:10px}
+ #leaveCause{min-height:34px!important}
+}
+
 </style></head><body>
 <div id="creatorSplash" role="status" aria-label="Website developed by Meraj Chowdhury"><div class="splash-inner"><div class="splash-mark"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQn4AtVvrucRBtL-FFcWq3Fzln2AxbXCoz5yAenBjq3vGSI6zB6g0a-Qw4&s=10" alt="Aristopharma logo"></div><div class="splash-company">Aristopharma Limited</div><div class="splash-by">Designed &amp; Developed by</div><div class="splash-name">Meraj Chowdhury</div></div></div>
 <script>window.setTimeout(()=>{const splash=document.getElementById("creatorSplash");if(splash){splash.style.transition="opacity .25s ease";splash.style.opacity="0";window.setTimeout(()=>splash.remove(),260)}},2000);</script>
