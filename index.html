@@ -395,7 +395,7 @@ $("adminExport").onclick=()=>{if(!adminUsers.length)return;const lines=[["Office
 $("adminExportUser").onclick=()=>adminCsv(adminEntries);
 function switchView(id){if(isAdminOfficeId(officeId)&&id!=="adminView")id="adminView";document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==id);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));if(id==="homeView")renderHome();if(id==="historyView")renderHistory();if(id==="summaryView")renderSummary();if(id==="leaveView")renderCalendar();if(id==="adminView"){if(isAdminOfficeId(officeId))renderAdmin();else switchView("homeView")}}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));$("goHistory").onclick=()=>switchView("historyView");
-function updateLiveClock(){const now=new Date();$("todayTime").textContent="সময়: "+now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Dhaka"})}function clock(){renderHome();updateLiveClock();setInterval(()=>{if(!$("appContent").hidden){updateLiveClock();checkDailyReminder()}},1000);setInterval(()=>{if(!$("appContent").hidden)renderHome()},30000)}
+function updateLiveClock(){const now=new Date();$("todayTime").textContent="সময়: "+now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Dhaka"})}function clock(){renderHome();updateLiveClock();setInterval(()=>{if(!$("appContent").hidden){updateLiveClock()}},1000);setInterval(()=>{if(!$("appContent").hidden)renderHome()},30000)}
 if(token)startApp();
 })();</script><script>
 window.setTimeout(()=>{
