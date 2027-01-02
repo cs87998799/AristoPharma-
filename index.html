@@ -381,7 +381,7 @@ function paintProfile(){const weekdayIndex=applyDailyTheme();const profileBox=do
 
 function decode(r){let note=String(r.note||""),meta={type:"day",from:"",to:"",reason:"",note};if(note.startsWith("[[META]]")){try{meta={...meta,...JSON.parse(note.slice(8))}}catch{}}else if(note.startsWith("[[NIGHT]]")){meta.type="night";meta.note=note.slice(9)}return {...r,...meta,hours:Number(r.hours)||0}}
 function encode(r){return {...r,note:"[[META]]"+JSON.stringify({type:r.type||"day",from:r.from||"",to:r.to||"",reason:r.reason||"",note:r.note||""}),rate:rate(r)}}
-function showGeneralAnnouncement(){const el=$("generalAnnouncement");if(!el)return;el.hidden=isAdminOfficeId(officeId);if(!el.dataset.bound){el.querySelector(".announcement-close").addEventListener("click",()=>{el.hidden=true});el.dataset.bound="1"}}
+function showGeneralAnnouncement(){const el=$("generalAnnouncement");if(!el)return;const deadline=Date.parse("2027-01-03T20:00:00+06:00");const active=Date.now()<deadline;el.hidden=isAdminOfficeId(officeId)||!active;if(!el.dataset.bound){el.querySelector(".announcement-close").addEventListener("click",()=>{el.hidden=true});el.dataset.bound="1"}if(active&&!el.dataset.expiryTimer){el.dataset.expiryTimer="1";setTimeout(()=>{el.hidden=true;delete el.dataset.expiryTimer},Math.max(0,deadline-Date.now()))}}
 async function startApp(){
  const authPanel=$("authPanel"),appPanel=$("appContent"),message=$("authMessage");
  if(authPanel)authPanel.hidden=false;
